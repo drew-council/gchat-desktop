@@ -1,5 +1,12 @@
 /* Injected into Chat pages once their DOM is ready. */
 
+/* Feature-promo callouts ("Toggle split pane mode", etc.), which come back
+   every launch however often they're dismissed. Each is appended to <body> in
+   a popup wrapper that also holds its arrow. */
+body > :has([data-is-multi-line-mini-callout]) {
+	display: none !important;
+}
+
 /* Back and Forward, when there's nowhere to go. */
 .gchat-desktop-history[aria-disabled="true"] {
 	opacity: 0.38;
