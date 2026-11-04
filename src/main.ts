@@ -9,6 +9,7 @@ import {
 } from "electron";
 import { contextMenuTemplate } from "./context-menu";
 import { isDev, onDevCommand } from "./dev";
+import { fontFaces } from "./fonts" with { type: "macro" };
 import {
 	CHAT_URL,
 	isChatUrl,
@@ -32,12 +33,16 @@ app.userAgentFallback = app.userAgentFallback.replace(
 let mainWindow: BrowserWindow | undefined;
 let quitting = false;
 
+const fonts = fontFaces();
 let currentPatches = patches;
 /** The key of the patches inserted into each Chat page, for swapping them out. */
 const insertedPatches = new Map<WebContents, string>();
 
 async function insertPatches(contents: WebContents) {
-	insertedPatches.set(contents, await contents.insertCSS(currentPatches));
+	insertedPatches.set(
+		contents,
+		await contents.insertCSS(fonts + currentPatches),
+	);
 }
 
 async function replacePatches(css: string) {

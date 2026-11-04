@@ -168,6 +168,7 @@ stdenvNoCC.mkDerivation {
     license = with lib.licenses; [
       asl20
       mit
+      ofl
     ];
     mainProgram = "gchat-desktop";
     inherit (electron.meta) platforms;

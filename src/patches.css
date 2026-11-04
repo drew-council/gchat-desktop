@@ -13,9 +13,7 @@ body > :has([data-is-multi-line-mini-callout]) {
 .U8d2H .BUyODd,
 .FMTudf,
 .FMTudf .BUyODd {
-	font-family:
-		"JetBrains Mono", "JetBrainsMono Nerd Font", "JetBrainsMono NF",
-		"Roboto Mono", monospace !important;
+	font-family: "JetBrains Mono", monospace !important;
 }
 
 /* Back and Forward, when there's nowhere to go. */

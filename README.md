@@ -69,3 +69,5 @@ To try it without installing, run `nix run github:drew-council/gchat-desktop`.
 ## License
 
 Licensed under either of Apache License, Version 2.0 or MIT license at your option.
+
+The JetBrains Mono font in `assets/fonts/` is under the SIL Open Font License 1.1.
