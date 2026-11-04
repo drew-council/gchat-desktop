@@ -7,6 +7,17 @@ body > :has([data-is-multi-line-mini-callout]) {
 	display: none !important;
 }
 
+/* Inline code and code blocks. Chat has no stable attribute for these, so
+   this names its minified classes. */
+.U8d2H,
+.U8d2H .BUyODd,
+.FMTudf,
+.FMTudf .BUyODd {
+	font-family:
+		"JetBrains Mono", "JetBrainsMono Nerd Font", "JetBrainsMono NF",
+		"Roboto Mono", monospace !important;
+}
+
 /* Back and Forward, when there's nowhere to go. */
 .gchat-desktop-history[aria-disabled="true"] {
 	opacity: 0.38;
