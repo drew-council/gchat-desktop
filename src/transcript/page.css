@@ -1,0 +1,152 @@
+/* Page-level styles adopted into Chat's document only while transcript
+   selection mode is active. */
+
+/* Temporarily collapse sibling split panes (Home list or side panel) so the
+   active message stream gets full width for scrolling and range picking. */
+[data-gchat-transcript-split="true"]
+	> :not([data-gchat-transcript-split-active="true"]) {
+	display: none !important;
+}
+
+[data-gchat-transcript-split-active="true"] {
+	flex: 1 1 100% !important;
+	max-width: 100% !important;
+}
+
+/* Keep the message stream and its scrollbar clear of the side-by-side preview panel. */
+[data-gchat-transcript-active="true"][data-is-detailed-thread-view="true"]
+	[jsname="sGWpWe"],
+[data-gchat-transcript-active="true"][data-navigation-type] [jsname="iyUusd"] {
+	width: calc(100% - var(--gchat-transcript-preview-inset, 0px)) !important;
+	max-width: calc(100% - var(--gchat-transcript-preview-inset, 0px)) !important;
+	box-sizing: border-box !important;
+}
+
+[data-gchat-transcript-active="true"][data-navigation-type] [jsname="FbxuNe"] {
+	min-width: 0 !important;
+	flex-shrink: 1 !important;
+	max-width: min(896px, 100%) !important;
+}
+
+[data-gchat-transcript-active="true"][data-navigation-type] [jsname="oaLnEd"],
+[data-gchat-transcript-active="true"][data-navigation-type] [jsname="yoHpJ"] {
+	padding-bottom: 0 !important;
+}
+
+/* Mute the inactive reply composer sitting beneath the floating selection dock. */
+[data-gchat-transcript-active="true"] c-wiz:has([role="textbox"]) {
+	opacity: 0.16;
+	pointer-events: none;
+}
+
+[data-gchat-transcript-item="true"] {
+	position: relative;
+	cursor: pointer !important;
+	user-select: none !important;
+	transition:
+		background-color 110ms ease,
+		box-shadow 110ms ease,
+		opacity 110ms ease;
+}
+
+[data-gchat-transcript-item="true"] [jsname="L22tfb"],
+[data-gchat-transcript-item="true"]
+	:has(> * > [data-more-actions-menu-button-id]) {
+	display: none !important;
+}
+
+/* Keep reaction reactor popovers invisible while silently hydrating names. */
+[data-gchat-transcript-item="true"] [jsname="J0zUF"] {
+	visibility: hidden !important;
+	pointer-events: none !important;
+}
+
+[data-gchat-transcript-item="true"]:not(
+	[data-gchat-transcript-state="selected"]
+):not([data-gchat-transcript-preview]):hover {
+	background-color: color-mix(
+		in srgb,
+		var(--gm3-sys-color-on-surface, #1f1f1f) 5%,
+		transparent
+	) !important;
+	border-radius: 8px;
+}
+
+[data-gchat-transcript-item="true"][data-gchat-transcript-state="selected"] {
+	background-color: color-mix(
+		in srgb,
+		var(--gm3-sys-color-primary, #1a73e8) 14%,
+		transparent
+	) !important;
+	box-shadow: inset 3px 0 0 var(--gm3-sys-color-primary, #1a73e8) !important;
+}
+
+[data-gchat-transcript-item="true"][data-gchat-transcript-pos="single"] {
+	border-radius: 10px;
+}
+
+[data-gchat-transcript-item="true"][data-gchat-transcript-pos="top"] {
+	border-radius: 10px 10px 0 0;
+}
+
+[data-gchat-transcript-item="true"][data-gchat-transcript-pos="middle"] {
+	border-radius: 0;
+}
+
+[data-gchat-transcript-item="true"][data-gchat-transcript-pos="bottom"] {
+	border-radius: 0 0 10px 10px;
+}
+
+[data-gchat-transcript-item="true"][data-gchat-transcript-preview="add"] {
+	background-color: color-mix(
+		in srgb,
+		var(--gm3-sys-color-primary, #1a73e8) 8%,
+		transparent
+	) !important;
+	box-shadow: inset 3px 0 0
+		color-mix(in srgb, var(--gm3-sys-color-primary, #1a73e8) 50%, transparent) !important;
+}
+
+[data-gchat-transcript-item="true"][data-gchat-transcript-preview="remove"] {
+	background-color: color-mix(
+		in srgb,
+		var(--gm3-sys-color-primary, #1a73e8) 6%,
+		transparent
+	) !important;
+	box-shadow: inset 3px 0 0
+		color-mix(
+			in srgb,
+			var(--gm3-sys-color-on-surface-variant, #444746) 45%,
+			transparent
+		) !important;
+	opacity: 0.72;
+}
+
+[data-gchat-transcript-item="true"][data-gchat-transcript-edge]::after {
+	position: absolute;
+	top: 6px;
+	right: 12px;
+	z-index: 2;
+	padding: 2px 7px;
+	border-radius: 999px;
+	background: var(--gm3-sys-color-primary, #1a73e8);
+	color: var(--gm3-sys-color-on-primary, #ffffff);
+	font-family: "Google Sans", Roboto, Arial, sans-serif;
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	line-height: 1.4;
+	pointer-events: none;
+}
+
+[data-gchat-transcript-item="true"][data-gchat-transcript-edge="start"]::after {
+	content: "START";
+}
+
+[data-gchat-transcript-item="true"][data-gchat-transcript-edge="end"]::after {
+	content: "END";
+}
+
+[data-gchat-transcript-item="true"][data-gchat-transcript-edge="both"]::after {
+	content: "START · END";
+}
