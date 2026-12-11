@@ -22,11 +22,24 @@ const QUOTE_TEXT = '[jsname="Yj53ue"]';
 const SR_ONLY_CLASSES = new Set(["Lphf0c", "cPjwNc"]);
 
 function isHidden(element: Element): boolean {
+	if (
+		element.getAttribute("role") === "tooltip" ||
+		element.hasAttribute("hidden")
+	) {
+		return true;
+	}
 	if (element instanceof HTMLElement && element.style.display === "none") {
 		return true;
 	}
 	for (const cls of element.classList) {
 		if (SR_ONLY_CLASSES.has(cls)) return true;
+	}
+	if (
+		element.isConnected &&
+		typeof getComputedStyle === "function" &&
+		getComputedStyle(element).display === "none"
+	) {
+		return true;
 	}
 	return false;
 }
@@ -44,21 +57,35 @@ function formatCodeBlock(content: string): string {
 	return `\n\`\`\`\n${trimmed}\n\`\`\`\n`;
 }
 
-function formatLink(label: string, rawHref: string): string {
+export function formatLink(label: string, rawHref: string): string {
 	const href = unwrapRedirect(rawHref);
 	const cleanLabel = label.trim();
 	if (!cleanLabel) return href;
-	if (cleanLabel === href || cleanLabel === rawHref) return href;
-	// Chat sometimes omits the scheme or truncates long URLs with an ellipsis.
+
+	const withoutScheme = href.replace(/^https?:\/\//, "");
+	const withoutMailto = href.replace(/^mailto:/, "");
 	if (
-		href.includes(cleanLabel.replace(/\.\.\.$|…$/, "")) &&
-		(cleanLabel.startsWith("http://") ||
-			cleanLabel.startsWith("https://") ||
-			cleanLabel.endsWith("...") ||
-			cleanLabel.endsWith("…"))
+		cleanLabel === href ||
+		cleanLabel === rawHref ||
+		cleanLabel === withoutScheme ||
+		cleanLabel === withoutMailto
+	) {
+		return cleanLabel === withoutMailto && href.startsWith("mailto:")
+			? cleanLabel
+			: href;
+	}
+
+	// Chat truncates long displayed URLs with an ellipsis; prefer the full URL.
+	const strippedEllipsis = cleanLabel.replace(/(\.\.\.|…)$/, "");
+	if (
+		strippedEllipsis !== cleanLabel &&
+		strippedEllipsis.length >= 8 &&
+		(href.startsWith(strippedEllipsis) ||
+			withoutScheme.startsWith(strippedEllipsis))
 	) {
 		return href;
 	}
+
 	return `[${cleanLabel}](${href})`;
 }
 
@@ -125,6 +152,11 @@ function cleanText(raw: string): string {
 		.replace(/[ \t]+\n/g, "\n")
 		.replace(/\n{3,}/g, "\n\n")
 		.trim();
+}
+
+/** Extracts clean plain/Markdown text from a Chat message's `div[jsname="bgckF"]`. */
+export function extractMessageText(textRoot: Element): string {
+	return cleanText([...textRoot.childNodes].map(renderNodeText).join(""));
 }
 
 function extractQuote(textRoot: Element): QuotedMessage | undefined {
@@ -380,9 +412,7 @@ export function extractMessage(
 
 	const textRoot = element.querySelector(MESSAGE_TEXT);
 	const quote = textRoot ? extractQuote(textRoot) : undefined;
-	const text = textRoot
-		? cleanText([...textRoot.childNodes].map(renderNodeText).join(""))
-		: "";
+	const text = textRoot ? extractMessageText(textRoot) : "";
 
 	const attachments = extractAttachments(element);
 	const reactions = extractReactions(element);

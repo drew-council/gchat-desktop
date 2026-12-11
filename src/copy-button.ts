@@ -4,6 +4,7 @@
 // look least likely to change between its releases.
 
 import { startTranscriptSelection } from "./transcript";
+import { extractMessageText } from "./transcript/extract";
 
 /** Marks where the "More actions" menu sits in a message's hover toolbar. */
 const MORE_ACTIONS = "[data-more-actions-menu-button-id]";
@@ -26,8 +27,9 @@ const TRANSCRIPT_ICON =
 let tooltipCount = 0;
 
 /**
- * Copies a message's text as Chat itself would if it were selected, which
- * keeps links and formatting and leaves out the link previews in the markup.
+ * Copies a message's text: keeps Chat's HTML for rich-text targets, and builds
+ * plain text from the DOM so custom-label hyperlinks (`[text](url)`), inline
+ * code, and emojis aren't lost when pasting into plain-text fields or LLMs.
  */
 async function copyMessageText(text: Element) {
 	const selection = getSelection();
@@ -44,11 +46,13 @@ async function copyMessageText(text: Element) {
 			cancelable: true,
 		}),
 	);
-	const plain = clipboardData.getData("text/plain") || selection.toString();
+	const fallbackPlain =
+		clipboardData.getData("text/plain") || selection.toString();
 	const html = clipboardData.getData("text/html");
 	selection.removeAllRanges();
 	for (const range of saved) selection.addRange(range);
 
+	const plain = extractMessageText(text) || fallbackPlain;
 	const item: Record<string, Blob> = {
 		"text/plain": new Blob([plain], { type: "text/plain" }),
 	};
